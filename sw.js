@@ -1,17 +1,17 @@
 /**
  * PWA Service Worker (sw.js)
  * 策略：
- * 1. data/news.json 採用 Network-First（優先取得每日最新自動更新公告，離線時自動回退至快取資料）。
- * 2. 核心靜態檔案與 CDN 程式庫採用 Stale-While-Revalidate，確保離線可開啟與秒開體驗。
+ * 1. 本站 HTML / CSS / JS / news.json 均採用 Network-First（線上優先取得最新介面與每日自動更新公告，離線時自動回退至快取）。
+ * 2. 外部 CDN 程式庫與圖示採用 Stale-While-Revalidate，兼顧載入速度與離線可用性。
  */
 
-const CACHE_NAME = 'ymhs-holo-3d-v1';
+const CACHE_NAME = 'ymhs-holo-3d-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/style.css',
-  './js/main.js',
+  './css/style.css?v=2',
+  './js/main.js?v=2',
   './js/world.js',
   './js/textures.js',
   './js/audio.js',
@@ -49,24 +49,27 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // 針對每日更新的 news.json 採用 Network-First（忽略查詢字串參數存入固定快取鍵以便離線讀取）
-  if (url.pathname.endsWith('/data/news.json')) {
-    const cleanRequest = new Request(url.origin + url.pathname);
+  // 同源的核心頁面、樣式、腳本與每日 news.json 皆採用 Network-First，確保更新上架後立即生效
+  if (url.origin === self.location.origin) {
+    const cacheKey = url.pathname.endsWith('/data/news.json')
+      ? new Request(url.origin + url.pathname)
+      : req;
+
     event.respondWith(
       fetch(req)
         .then((networkResp) => {
           if (networkResp && networkResp.ok) {
             const clone = networkResp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(cleanRequest, clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, clone));
           }
           return networkResp;
         })
-        .catch(() => caches.match(cleanRequest))
+        .catch(() => caches.match(cacheKey).then((res) => res || caches.match(url.origin + url.pathname)))
     );
     return;
   }
 
-  // 其他靜態資源與 CDN 模組採用 Stale-While-Revalidate
+  // 跨網域字型與 CDN 程式庫採用 Stale-While-Revalidate
   event.respondWith(
     caches.match(req).then((cachedResp) => {
       const fetchPromise = fetch(req)

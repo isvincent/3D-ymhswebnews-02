@@ -195,6 +195,10 @@ select {
   line-height: 1.25;
 }
 
+.title-compact {
+  display: none;
+}
+
 .brand-sub {
   display: flex;
   align-items: center;
@@ -1078,27 +1082,50 @@ select {
 }
 
 @media (max-width: 768px) {
+  .top-hud {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+
   .brand-card {
-    padding: 8px 12px;
-    gap: 9px;
+    padding: 5px 10px;
+    gap: 6px;
+    border-radius: var(--radius-pill);
+    background: rgba(7, 18, 37, 0.65);
+    min-width: 0;
   }
 
   .brand-logo {
-    width: 32px;
-    height: 32px;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
   }
 
-  .brand-text h1 {
-    font-size: 0.88rem;
-  }
-
+  .title-full,
   .brand-sub {
-    font-size: 0.68rem;
+    display: none;
+  }
+
+  .title-compact {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .top-actions {
+    gap: 5px;
+    flex-shrink: 0;
   }
 
   .holo-btn {
-    padding: 8px 11px;
-    font-size: 0.8rem;
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    border-radius: var(--radius-pill);
   }
 
   .top-actions .btn-label.hide-mobile {
@@ -1106,7 +1133,26 @@ select {
   }
 
   .quick-jump-wrap {
-    top: calc(max(10px, env(safe-area-inset-top)) + 58px);
+    top: calc(max(8px, env(safe-area-inset-top)) + 38px);
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+  }
+
+  #quick-jump-bar {
+    padding: 3px 6px;
+    gap: 5px;
+    background: rgba(6, 16, 34, 0.5);
+  }
+
+  .jump-pill {
+    padding: 3px 9px;
+    font-size: 0.72rem;
+  }
+
+  #holo-toast {
+    top: calc(max(8px, env(safe-area-inset-top)) + 76px);
+    font-size: 0.78rem;
+    padding: 6px 14px;
   }
 
   /* 手機版抽屜轉為符合拇指人體工學的底部上滑面板 (Bottom Sheet) */
@@ -1137,7 +1183,19 @@ select {
   }
 
   .gesture-hint {
-    font-size: 0.68rem;
+    display: none;
+  }
+
+  .bottom-dock {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+
+  .dock-controls {
+    padding: 6px 9px;
+    gap: 6px;
   }
 
   .modal-backdrop {
@@ -1153,5 +1211,15 @@ select {
 
   #modal-title {
     font-size: 1.08rem;
+  }
+}
+
+@media (max-width: 390px) {
+  .brand-logo {
+    display: none;
+  }
+
+  .title-compact {
+    font-size: 0.74rem;
   }
 }

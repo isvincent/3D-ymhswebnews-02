@@ -282,9 +282,12 @@ class AppController {
   _initPWA() {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.warn('[PWA] Service Worker 註冊略過：', err);
-        });
+        navigator.serviceWorker
+          .register('./sw.js')
+          .then((reg) => reg.update())
+          .catch((err) => {
+            console.warn('[PWA] Service Worker 註冊略過：', err);
+          });
       });
     }
 

@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/style.css?v=2" />
 
   <!-- GSAP 動畫引擎與 Tone.js Web Audio 合成音訊庫 -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
@@ -58,7 +58,10 @@
     <div class="brand-card">
       <img src="./assets/icons/icon.svg" alt="觀測站標誌" class="brand-logo" />
       <div class="brand-text">
-        <h1>楊梅高中・近 30 日最新消息 3D 觀測站</h1>
+        <h1>
+          <span class="title-full">楊梅高中・近 30 日最新消息 3D 觀測站</span>
+          <span class="title-compact"><span class="live-dot"></span>楊梅高中 3D 消息</span>
+        </h1>
         <div class="brand-sub">
           <span class="live-dot"></span>
           <span>每日 GitHub 自動同步・開放式全息指揮平台</span>
@@ -88,7 +91,7 @@
     <div class="top-actions">
       <button type="button" id="btn-install-pwa" class="holo-btn primary-accent" hidden title="安裝至桌面或手機主畫面">
         <span>📲</span>
-        <span class="btn-label">安裝應用</span>
+        <span class="btn-label hide-mobile">安裝應用</span>
       </button>
       <button type="button" id="btn-audio" class="holo-btn" title="切換 Tone.js 空間互動音效">
         <span>🔊</span>
@@ -236,6 +239,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/main.js?v=2"></script>
 </body>
 </html>
