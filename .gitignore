@@ -1,0 +1,14 @@
+# Python 暫存檔
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# 作業系統與編輯器暫存檔
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/

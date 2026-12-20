@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="65%">
+      <stop offset="0%" stop-color="#10375c"/>
+      <stop offset="55%" stop-color="#081428"/>
+      <stop offset="100%" stop-color="#040914"/>
+    </radialGradient>
+    <linearGradient id="crystal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0faff"/>
+      <stop offset="45%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bg)" stroke="#1e3a5f" stroke-width="8"/>
+  <circle cx="256" cy="256" r="188" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="4" stroke-dasharray="14 10"/>
+  <ellipse cx="256" cy="256" rx="185" ry="78" transform="rotate(-22 256 256)" fill="none" stroke="#22d3ee" stroke-width="10" stroke-opacity="0.85"/>
+  <ellipse cx="256" cy="256" rx="158" ry="66" transform="rotate(26 256 256)" fill="none" stroke="#a855f7" stroke-width="8" stroke-opacity="0.8"/>
+  <polygon points="256,146 334,256 256,366 178,256" fill="url(#crystal)" stroke="#ffffff" stroke-width="4"/>
+  <line x1="256" y1="146" x2="256" y2="366" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3"/>
+  <line x1="178" y1="256" x2="334" y2="256" stroke="#ffffff" stroke-opacity="0.45" stroke-width="3"/>
+  <circle cx="396" cy="198" r="14" fill="#facc15"/>
+  <circle cx="122" cy="316" r="12" fill="#22d3ee"/>
+  <circle cx="256" cy="68" r="10" fill="#c084fc"/>
+</svg>

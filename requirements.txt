@@ -1,0 +1,2 @@
+# 本專案爬蟲 scripts/fetch_news.py 完全採用 Python 3.9+ 標準函式庫實作（零外部套件相依）
+# 確保在本機端與 GitHub Actions 環境皆可直接高速穩定執行，無須額外安裝第三方套件。

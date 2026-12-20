@@ -1,0 +1,58 @@
+name: 每日自動更新楊梅高中最新消息
+
+on:
+  schedule:
+    # 每日台灣時間 06:30 與 14:30 自動執行（UTC 22:30 與 06:30）
+    - cron: '30 22 * * *'
+    - cron: '30 6 * * *'
+  workflow_dispatch: # 支援於 GitHub Actions 介面手動立即觸發更新
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'scripts/fetch_news.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-ymhs-news
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-update:
+    name: 擷取最近 30 天最新消息並更新資料集
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 簽出專案原始碼
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 設定 Python 3.12 執行環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 執行楊梅高中最新消息爬蟲
+        env:
+          TZ: Asia/Taipei
+        run: |
+          python scripts/fetch_news.py
+
+      - name: 檢查並提交最新資料至儲存庫
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/news.json
+          if git diff --staged --quiet; then
+            echo "目前最新消息無變更，無須重複提交。"
+          else
+            TIMESTAMP=$(TZ=Asia/Taipei date +'%Y-%m-%d %H:%M')
+            git commit -m "chore(data): 自動同步楊梅高中近30天最新消息 (${TIMESTAMP} UTC+8)"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git push origin HEAD:"${GITHUB_REF_NAME}"
+            echo "已成功推送最新消息資料並觸發 GitHub Pages 更新！"
+          fi

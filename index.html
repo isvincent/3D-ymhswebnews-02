@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#040b1a" />
+  <meta name="description" content="桃園市立楊梅高中最近 30 天最新消息 3D 全息觀測站 — 支援自動巡航與手動 3D 導覽、互動人物角色、即時數據儀表板與每日 GitHub 自動更新。" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="楊梅3D消息站" />
+
+  <title>楊梅高中近 30 天最新消息｜3D 星際全息資訊觀測站</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <!-- GSAP 動畫引擎與 Tone.js Web Audio 合成音訊庫 -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js" defer></script>
+
+  <!-- Three.js ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 開場載入畫面 -->
+  <div id="loading-overlay" role="status" aria-live="polite">
+    <div class="loader-ring"></div>
+    <div class="loader-title">ORBITAL HOLO-DECK 3D</div>
+    <p id="loading-status">正在初始化 Three.js 星際觀測甲板與光影系統...</p>
+  </div>
+
+  <!-- Three.js 3D 互動場景容器 -->
+  <main id="canvas-container" aria-label="3D 全息最新消息互動觀測場景"></main>
+
+  <!-- 桌面滑鼠懸停提示 -->
+  <div id="holo-tooltip" role="tooltip"></div>
+
+  <!-- 即時狀態通知 Toast -->
+  <div id="holo-toast" aria-live="polite"></div>
+
+  <!-- 頂部 HUD 品牌、遙測統計與系統操作 -->
+  <header class="top-hud">
+    <div class="brand-card">
+      <img src="./assets/icons/icon.svg" alt="觀測站標誌" class="brand-logo" />
+      <div class="brand-text">
+        <h1>楊梅高中・近 30 日最新消息 3D 觀測站</h1>
+        <div class="brand-sub">
+          <span class="live-dot"></span>
+          <span>每日 GitHub 自動同步・開放式全息指揮平台</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="telemetry-bar" aria-label="近30天公告統計摘要">
+      <div class="stat-item">
+        <span class="stat-label">近 30 日消息</span>
+        <span class="stat-value" id="stat-total">--</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">累計總點閱</span>
+        <span class="stat-value" id="stat-clicks">--</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">重要置頂</span>
+        <span class="stat-value amber" id="stat-pinned">--</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">資料同步時間</span>
+        <span class="stat-value small-time" id="stat-updated">載入中...</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button type="button" id="btn-install-pwa" class="holo-btn primary-accent" hidden title="安裝至桌面或手機主畫面">
+        <span>📲</span>
+        <span class="btn-label">安裝應用</span>
+      </button>
+      <button type="button" id="btn-audio" class="holo-btn" title="切換 Tone.js 空間互動音效">
+        <span>🔊</span>
+        <span class="btn-label hide-mobile">音效：靜音</span>
+      </button>
+      <button type="button" id="btn-toggle-drawer" class="holo-btn primary-accent" title="開啟全部近 30 天消息搜尋與篩選清單">
+        <span>📋</span>
+        <span class="btn-label">消息總覽</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 快速視角跳轉列：一鍵飛往 4 座 3D 數據儀表板與 4 位互動人物 -->
+  <nav class="quick-jump-wrap" aria-label="3D 場景重點快速導覽">
+    <div id="quick-jump-bar">
+      <button type="button" class="jump-pill" data-jump="mainScreen">🖥️ 中央主投影幕</button>
+      <button type="button" class="jump-pill" data-jump="char:commander">👩‍🚀 指揮官艾莉絲</button>
+      <button type="button" class="jump-pill" data-jump="char:engineer">🧑‍🔧 工程師凱伊</button>
+      <button type="button" class="jump-pill" data-jump="char:navigator">🧑‍🚀 分析官諾瓦</button>
+      <button type="button" class="jump-pill" data-jump="char:droid">🤖 機器人嗶波</button>
+      <button type="button" class="jump-pill" data-jump="dash:trend">📈 30日趨勢儀表</button>
+      <button type="button" class="jump-pill" data-jump="dash:units">🏢 處室能量儀表</button>
+      <button type="button" class="jump-pill" data-jump="dash:hot">🔥 熱門排行儀表</button>
+      <button type="button" class="jump-pill" data-jump="dash:system">⚙️ 同步頻譜儀表</button>
+    </div>
+  </nav>
+
+  <!-- 3D 角色對話互動面板 -->
+  <section id="character-dialog" aria-live="polite" aria-label="觀測站成員互動對話">
+    <div class="char-top">
+      <div id="char-avatar-badge">👩‍🚀</div>
+      <div class="char-meta">
+        <div id="char-name">指揮官 艾莉絲</div>
+        <div id="char-role">觀測站總指揮官</div>
+      </div>
+      <button type="button" id="btn-close-char" class="close-x-btn" aria-label="關閉角色對話">✕</button>
+    </div>
+    <p id="char-speech"></p>
+    <div id="char-actions"></div>
+  </section>
+
+  <!-- 底部主控列（自動導覽橫幅 + 回到全景 + 自動導覽 + 星環艙段切換） -->
+  <footer class="bottom-dock">
+    <div id="tour-banner" role="region" aria-label="自動巡航導覽解說">
+      <div class="tour-header">
+        <span id="tour-step-badge">導覽站點 1 / 10</span>
+        <div class="tour-nav-btns">
+          <button type="button" id="btn-tour-prev" class="mini-btn">◂ 上一站</button>
+          <button type="button" id="btn-tour-next" class="mini-btn">下一站 ▸</button>
+          <button type="button" id="btn-tour-open-news" class="mini-btn highlight" hidden>閱讀公告全文</button>
+          <button type="button" id="btn-tour-stop" class="mini-btn">結束</button>
+        </div>
+      </div>
+      <div id="tour-title">正在啟動自動巡航導覽...</div>
+      <p id="tour-desc"></p>
+    </div>
+
+    <div class="dock-controls">
+      <button type="button" id="btn-panorama" class="holo-btn" title="將 3D 鏡頭平滑飛回觀測站全景鳥瞰視角">
+        <span>🌌</span>
+        <span class="btn-label">回到全景</span>
+      </button>
+
+      <button type="button" id="btn-autotour" class="holo-btn primary-accent" title="自動運鏡巡禮重點公告、3D 儀表板與互動角色">
+        <span>🎬</span>
+        <span class="btn-label">自動導覽</span>
+      </button>
+
+      <div class="batch-switcher" aria-label="切換 24 座 3D 全息公告艙批次">
+        <button type="button" id="btn-prev-batch" class="icon-step-btn" title="上一批 24 則公告">◂</button>
+        <span id="batch-indicator">星環艙段 1/1</span>
+        <button type="button" id="btn-next-batch" class="icon-step-btn" title="下一批 24 則公告">▸</button>
+      </div>
+    </div>
+
+    <p class="gesture-hint">
+      桌面：左鍵拖曳旋轉・滾輪縮放・右鍵平移 ｜ 手機：單指旋轉・雙指縮放 ｜ 點擊資訊艙、人物、核心或機械設備皆可互動
+    </p>
+  </footer>
+
+  <!-- RWD 側邊／底部完整最新消息搜尋與篩選抽屜 -->
+  <aside id="news-drawer" aria-label="最近 30 天最新消息檢索清單">
+    <div class="drawer-header">
+      <h2>📡 近 30 天最新消息全量檢索</h2>
+      <button type="button" id="btn-close-drawer" class="close-x-btn" aria-label="收合消息清單">✕</button>
+    </div>
+
+    <div class="drawer-filters">
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="搜尋標題、處室單位或關鍵字..." aria-label="搜尋最新消息關鍵字" />
+      </div>
+      <div class="filter-row">
+        <select id="unit-select" aria-label="依發佈處室篩選">
+          <option value="ALL">全部發佈單位</option>
+        </select>
+        <select id="sort-select" aria-label="排序方式">
+          <option value="date">最新發佈優先</option>
+          <option value="pinned">重要置頂優先</option>
+          <option value="clicks">最高點閱優先</option>
+        </select>
+      </div>
+      <div id="category-chips" role="tablist" aria-label="公告類別篩選"></div>
+      <div id="filter-count-label">載入資料中...</div>
+    </div>
+
+    <div id="news-list"></div>
+  </aside>
+
+  <!-- 單篇最新消息完整內文與附件下載視窗 -->
+  <div id="news-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <div class="modal-badges">
+          <span id="modal-category">最新消息</span>
+          <span id="modal-date">2026-12-20</span>
+        </div>
+        <button type="button" id="btn-close-modal" class="close-x-btn" aria-label="關閉公告視窗">✕</button>
+      </div>
+
+      <div class="modal-scroll">
+        <h3 id="modal-title">公告標題</h3>
+        <div class="modal-meta-grid">
+          <span><strong>發佈單位：</strong><span id="modal-unit">-</span></span>
+          <span><strong>發佈人員：</strong><span id="modal-publisher">-</span></span>
+          <span><strong>點閱次數：</strong><span id="modal-clicks">0 次</span></span>
+        </div>
+
+        <div id="modal-body" class="modal-content-body"></div>
+
+        <div id="modal-attachments-wrap" class="attachments-section" hidden>
+          <h4>📎 隨附檔案下載</h4>
+          <ul id="modal-attachments-list"></ul>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <a id="modal-origin-link" href="https://www.ymhs.tyc.edu.tw/" target="_blank" rel="noopener noreferrer" class="origin-link-btn">
+          <span>前往楊梅高中原始公告頁面</span>
+          <span>↗</span>
+        </a>
+        <button type="button" class="holo-btn" onclick="document.getElementById('news-modal').classList.remove('is-open')">
+          返回 3D 場景
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
